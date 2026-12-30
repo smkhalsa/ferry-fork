@@ -19,6 +19,20 @@ String? resolveDataId({
   required Map<String, dynamic> data,
   required Map<String, TypePolicy> typePolicies,
   DataIdResolver? dataIdFromObject,
+}) =>
+    resolveDataIdWithRoots(
+      data: data,
+      typePolicies: typePolicies,
+      dataIdFromObject: dataIdFromObject,
+    );
+
+/// Like [resolveDataId], but takes the result of [allRootTypenames] if the
+/// caller already has it, since computing it for every object is slow.
+String? resolveDataIdWithRoots({
+  required Map<String, dynamic> data,
+  required Map<String, TypePolicy> typePolicies,
+  DataIdResolver? dataIdFromObject,
+  Set<String>? rootTypenames,
 }) {
   final typename = data['__typename'];
   if (typename == null) return null;
@@ -38,7 +52,7 @@ String? resolveDataId({
 
   if (dataIdFromObject != null) return dataIdFromObject(data);
 
-  if (allRootTypenames(typePolicies).contains(typename)) {
+  if ((rootTypenames ?? allRootTypenames(typePolicies)).contains(typename)) {
     return typename;
   }
 
